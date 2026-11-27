@@ -13,4 +13,5 @@ lugar: "La Núcleo "
 direccion: "Sants-Barcelona "
 entradas: https://entradium.com/events/la-blanchett-intima-e-interactiva-barcelona
 accion: entradas
+cartel: /media/recurso-1.png
 ---
