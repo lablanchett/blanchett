@@ -1,7 +1,7 @@
 ---
 nombre: ¡Halloween!
 publicado: true
-destacado: true
+destacado: false
 con: DJ Anabel
 fecha: 2026-10-30
 hora: 22:00
