@@ -2,8 +2,9 @@
   "titulo": "VOL #1",
   "evento": "src/content/planes/intima-e-interactiva.md",
   "publicado": true,
+  "fecha": "2025-03-30",
   "orden": 3,
-  "portada": "/media/albumes/8.jpg",
+  "portada": "/media/albumes/iei-vol14.jpg",
   "fotos": [
     "/media/albumes/1.jpg",
     "/media/albumes/2.jpg",
