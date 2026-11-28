@@ -7,6 +7,7 @@ export interface Album {
   evento: string;
   fecha: string;
   nombreEvento: string;
+  tipoEvento: string;
   orden?: number | null;
   portada: string;
   fotos: string[];
@@ -54,6 +55,7 @@ export async function obtenerAlbumes(): Promise<Album[]> {
       ...data,
       id,
       nombreEvento: eventos.get(data.evento)?.nombre ?? '',
+      tipoEvento: eventos.get(data.evento)?.tipo ?? '',
       portada: data.portada || data.fotos[0],
     }))
     .sort((a, b) => {
@@ -61,4 +63,14 @@ export async function obtenerAlbumes(): Promise<Album[]> {
       const fechaB = b.fecha || eventos.get(b.evento)?.fecha || '';
       return fechaB.localeCompare(fechaA) || a.titulo.localeCompare(b.titulo);
     });
+}
+
+export function fechaDelAlbum(fecha: string, locale: string): string {
+  if (!fecha) return '';
+  const dia = new Date(`${fecha}T00:00:00Z`);
+  return Number.isNaN(dia.getTime()) ? '' : new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(dia);
+}
+
+export function eventoDelAlbum(album: Album): string {
+  return [...new Set([album.nombreEvento, album.tipoEvento].filter(Boolean))].join(' · ');
 }

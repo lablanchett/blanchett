@@ -1,21 +1,25 @@
 ---
 import { t, type Locale } from '../lib/i18n';
+import sitio from '../lib/sitio';
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
 const i = t(locale);
-const formulario = 'https://tally.so/r/jeaVy1';
+const traduccion = locale === 'ca' ? sitio.formularioArtistas_ca : locale === 'en' ? sitio.formularioArtistas_en : '';
+const formulario = traduccion || sitio.formularioArtistas;
+const id = new URL(formulario).pathname.split('/').filter(Boolean).at(-1);
+const formularioEmbed = `https://tally.so/embed/${id}?alignLeft=1&hideTitle=1&dynamicHeight=1`;
 Astro.csp?.insertDirective('frame-src https://tally.so');
 Astro.csp?.insertScriptResource('https://tally.so/widgets/embed.js');
 // Hoja de estilos que inserta el widget para redimensionar el formulario.
 Astro.csp?.insertStyleHash('sha256-3PQtmxQ/BySEL2pnhMPLSakz2xyTEZib3L6jthOOr6s=');
 ---
       <div class="artistas-alternativa">
-        {locale !== 'es' && <span>{i.artistasIdioma}</span>}
+        {locale !== 'es' && !traduccion && <span>{i.artistasIdioma}</span>}
         <a href={formulario} target="_blank" rel="noopener">{i.artistasAbrir} ↗</a>
       </div>
       <div class="artistas-formulario">
         <iframe
-          data-formulario-src="https://tally.so/embed/jeaVy1?alignLeft=1&hideTitle=1&dynamicHeight=1"
+          data-formulario-src={formularioEmbed}
           hidden
           width="100%"
           height="1050"

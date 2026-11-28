@@ -7,6 +7,7 @@ import sitio from '../lib/sitio';
 import Navegacion from './Navegacion.astro';
 import Pie from './Pie.astro';
 import FormularioArtistas from './FormularioArtistas.astro';
+import Cartel from './Cartel.astro';
 import { archivoDelPlan, obtenerAlbumes } from '../lib/albumes';
 import { prepararPlanes, dia, horario, mapa, ruta } from '../lib/planes';
 import { t, locales, type Locale } from '../lib/i18n';
@@ -84,7 +85,7 @@ if (feed?.protocol === 'https:' && sitio.fotosInstagram > 0) {
             <button class="sonido" type="button" hidden aria-label={i.activarSonido}></button>
           </div>
         ) : primera.cartel ? (
-          <img class="cartel" src={ruta(primera.cartel)} alt={i.cartelAlt(primera.nombre)}>
+          <Cartel src={primera.cartel} nombre={primera.nombre} locale={locale} />
         ) : null}
         <div>
           <h2 class="seccion-titulo" id="titulo-proxima">{primera.destacado ? i.planDestacado : i.proximoPlan}</h2>
@@ -120,7 +121,7 @@ if (feed?.protocol === 'https:' && sitio.fotosInstagram > 0) {
     <ul class="lista">
       {resto.length ? resto.map((p) => (
         <li class:list={['fila', { 'fila-con-cartel': p.cartel }]}>
-          {p.cartel && <img class="fila-cartel" src={ruta(p.cartel)} alt={i.cartelAlt(p.nombre)} loading="lazy" decoding="async">}
+          {p.cartel && <Cartel class="fila-cartel" src={p.cartel} nombre={p.nombre} locale={locale} lazy />}
           <div class="fila-detalle">
             <h3 class="fila-nombre">{p.nombre}{p.con && ` ${i.con} ${p.con}`}</h3>
             <p class="fila-fecha">{dia(p, locale)}{horario(p, locale) && ` · ${p.fin ? horario(p, locale) : p.hora}`}</p>
@@ -164,9 +165,9 @@ if (feed?.protocol === 'https:' && sitio.fotosInstagram > 0) {
             <p class="nosotras-frase">{quienesFrase}</p>
             {quienesTexto && <p class="nosotras-texto">{quienesTexto}</p>}
             <ul class="nosotras-cifras">
-              <li><span class="nosotras-cifra">6</span><span class="nosotras-cifra-etiqueta">{i.cifraTardeo}</span></li>
-              <li><span class="nosotras-cifra">3</span><span class="nosotras-cifra-etiqueta">{i.cifraIntima}</span></li>
-              <li><span class="nosotras-cifra">+170</span><span class="nosotras-cifra-etiqueta">{i.cifraAsistentes}</span></li>
+              <li><span class="nosotras-cifra">{sitio.cifraTardeo}</span><span class="nosotras-cifra-etiqueta">{i.cifraTardeo}</span></li>
+              <li><span class="nosotras-cifra">{sitio.cifraIntima}</span><span class="nosotras-cifra-etiqueta">{i.cifraIntima}</span></li>
+              <li><span class="nosotras-cifra">{sitio.cifraAsistentes}</span><span class="nosotras-cifra-etiqueta">{i.cifraAsistentes}</span></li>
             </ul>
           </div>
         </details>

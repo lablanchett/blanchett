@@ -101,7 +101,7 @@ content:
       - name: cartel
         label: Cartel
         type: image
-        description: Imagen vertical. Mejor en buena calidad (por ejemplo 900 × 1350).
+        description: "Se muestra completa y se amplía al tocarla. Admite 1080 × 1350, 1127 × 2008 u otras proporciones verticales."
       - name: video
         label: Vídeo
         type: file
@@ -141,11 +141,11 @@ content:
         default: false
         description: Los archivos subidos a Media son públicos aunque el álbum esté oculto. Subí únicamente fotos aprobadas para su publicación.
       - name: fecha
-        label: Fecha del álbum
+        label: Fecha del evento / edición
         type: date
         options:
           format: yyyy-MM-dd
-        description: Elegí la fecha de esta edición. Si la dejás vacía, la tarjeta no muestra fecha.
+        description: "Se muestra en la galería, dentro del álbum y en el visor. Elegí la fecha de esta edición; no la de subida de las fotos."
       - name: orden
         label: Orden en la galería
         type: number
@@ -289,6 +289,37 @@ content:
       - name: instagram
         label: Enlace de Instagram
         type: string
+      - name: cifraTardeo
+        label: "Nosotras: número de tardeos / fiestas"
+        type: number
+        default: 6
+        options:
+          min: 0
+          step: 1
+      - name: cifraIntima
+        label: "Nosotras: número de ediciones Íntima e Interactiva"
+        type: number
+        default: 3
+        options:
+          min: 0
+          step: 1
+      - name: cifraAsistentes
+        label: "Nosotras: asistentes por edición"
+        type: string
+        default: "+170"
+        description: "Por ejemplo: 120–170 o +170. Actualizá las cifras conforme se realicen eventos."
+      - name: formularioArtistas
+        label: Formulario de artistas (castellano)
+        type: string
+        default: https://tally.so/r/jeaVy1
+      - name: formularioArtistas_ca
+        label: Formulario de artistas (català)
+        type: string
+        description: "Pegá el enlace publicado de la copia traducida en Tally. Vacío: se muestra el formulario en castellano y un aviso."
+      - name: formularioArtistas_en
+        label: Formulario de artistas (English)
+        type: string
+        description: "Pegá el enlace publicado de la copia traducida en Tally. Vacío: se muestra el formulario en castellano y un aviso."
       - name: email
         label: Correo de contacto
         type: string

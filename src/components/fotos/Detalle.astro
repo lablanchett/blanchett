@@ -5,7 +5,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import Pie from '../Pie.astro';
 import Navegacion from '../Navegacion.astro';
 import MetadatosFotos from '../MetadatosFotos.astro';
-import { type Album } from '../../lib/albumes';
+import { fechaDelAlbum, eventoDelAlbum, type Album } from '../../lib/albumes';
 import { type Locale } from '../../lib/i18n';
 import { ruta } from '../../lib/planes';
 import { textosFotos } from '../../lib/textosFotos';
@@ -13,6 +13,9 @@ import { textosFotos } from '../../lib/textosFotos';
 const { album, locale } = Astro.props as { album: Album; locale: Locale };
 const i = textosFotos[locale];
 const pagina = `fotos/${album.id}/`;
+const evento = eventoDelAlbum(album);
+const fecha = fechaDelAlbum(album.fecha, locale);
+const contexto = [evento, fecha].filter(Boolean).join(' · ');
 const fotos = album.fotos.map((foto, indice) => ({
   numero: indice + 1,
   url: ruta(foto),
@@ -34,7 +37,9 @@ const fotos = album.fotos.map((foto, indice) => ({
         <div class="portada-album">
           <img src={ruta(album.portada)} alt="">
           <div class="titulo-album">
+            {evento && <p>{evento}</p>}
             <h1 id="titulo-album">{album.titulo}</h1>
+            {fecha && <p><time datetime={album.fecha}>{fecha}</time></p>}
             <a href="#fotos-del-album">{fotos.length} {fotos.length === 1 ? i.una : i.varias} ↓</a>
           </div>
         </div>
@@ -54,11 +59,14 @@ const fotos = album.fotos.map((foto, indice) => ({
         <span id="contador" aria-live="polite"></span>
         <form method="dialog"><button autofocus>{i.cerrar} ×</button></form>
       </div>
-      <img id="foto-ampliada" alt="">
+      <p class="visor-contexto">{[contexto, album.titulo].filter(Boolean).join(' · ')}</p>
+      <div class="visor-imagen">
+        <img id="foto-ampliada" alt="">
+        <button type="button" id="anterior" class="visor-flecha anterior" aria-label={i.anterior}>‹</button>
+        <button type="button" id="siguiente" class="visor-flecha siguiente" aria-label={i.siguiente}>›</button>
+      </div>
       <div class="visor-controles">
-        <button type="button" id="anterior" aria-label={i.anterior}>←</button>
         <a id="descarga" download>{i.descargar}</a>
-        <button type="button" id="siguiente" aria-label={i.siguiente}>→</button>
       </div>
     </dialog>
     <Pie locale={locale} />
@@ -95,9 +103,30 @@ const fotos = album.fotos.map((foto, indice) => ({
   document.querySelector('#anterior')?.addEventListener('click', () => mostrar(indice - 1));
   document.querySelector('#siguiente')?.addEventListener('click', () => mostrar(indice + 1));
   visor.addEventListener('keydown', (evento) => {
-    if (evento.key === 'ArrowLeft') mostrar(indice - 1);
-    if (evento.key === 'ArrowRight') mostrar(indice + 1);
+    if (evento.key === 'ArrowLeft') { evento.preventDefault(); mostrar(indice - 1); }
+    if (evento.key === 'ArrowRight') { evento.preventDefault(); mostrar(indice + 1); }
   });
+  const superficie = document.querySelector<HTMLElement>('.visor-imagen')!;
+  let inicio: { x: number; y: number } | null = null;
+  superficie.addEventListener('touchstart', (evento) => {
+    const toque = evento.touches[0];
+    inicio = evento.touches.length === 1 && !(evento.target instanceof Element && evento.target.closest('button'))
+      ? { x: toque.clientX, y: toque.clientY } : null;
+  }, { passive: true });
+  superficie.addEventListener('touchmove', (evento) => {
+    if (evento.touches.length !== 1) inicio = null;
+  }, { passive: true });
+  superficie.addEventListener('touchend', (evento) => {
+    const desde = inicio;
+    inicio = null;
+    if (!desde || evento.touches.length || !evento.changedTouches.length) return;
+    const hasta = evento.changedTouches[0];
+    const dx = hasta.clientX - desde.x;
+    const dy = hasta.clientY - desde.y;
+    if (Math.abs(dx) >= 50 && Math.abs(dx) > Math.abs(dy) * 1.5) mostrar(indice + (dx < 0 ? 1 : -1));
+  }, { passive: true });
+  superficie.addEventListener('touchcancel', () => { inicio = null; });
+  visor.addEventListener('close', () => { inicio = null; });
 </script>
 
 <style>
@@ -151,6 +180,16 @@ const fotos = album.fotos.map((foto, indice) => ({
   }
   dialog::backdrop { background: #000d; }
   #foto-ampliada { width: 100%; height: min(66dvh, 44rem); object-fit: contain; margin-block: .75rem; }
+  .visor-contexto { margin-top: .75rem; color: var(--lavanda); font-size: .875rem; }
+  .visor-imagen { position: relative; touch-action: pan-y pinch-zoom; }
+  .visor-flecha {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 44px; height: 44px; border: 1px solid #fff8; border-radius: 50%;
+    background: #000b; color: #fff; font-size: 2rem; line-height: 1; cursor: pointer;
+  }
+  .visor-flecha:hover { background: var(--lavanda); color: var(--negro); }
+  .anterior { left: .5rem; }
+  .siguiente { right: .5rem; }
   .visor-controles button, .visor-controles a {
     display: inline-block;
     padding: .5rem .75rem;

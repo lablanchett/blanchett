@@ -126,8 +126,7 @@ img { max-width: 100%; display: block; }
 .proxima.con-cartel { grid-template-columns: 11rem minmax(0, 1fr) auto; }
 .cartel {
   width: 100%;
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
+  height: auto;
   border-radius: 4px;
 }
 .proxima-fecha {
@@ -242,9 +241,9 @@ img { max-width: 100%; display: block; }
   overflow-wrap: anywhere;
 }
 .fila-cartel {
-  width: 9rem;
-  aspect-ratio: 2 / 3;
-  object-fit: cover;
+  width: 100%;
+  max-width: 9rem;
+  height: auto;
   border-radius: 4px;
 }
 .fila-lugar { color: var(--suave); font-size: 0.95rem; }

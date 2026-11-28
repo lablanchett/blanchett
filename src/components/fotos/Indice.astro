@@ -5,7 +5,7 @@ import { getRelativeLocaleUrl } from 'astro:i18n';
 import Navegacion from '../Navegacion.astro';
 import Pie from '../Pie.astro';
 import MetadatosFotos from '../MetadatosFotos.astro';
-import { obtenerAlbumes } from '../../lib/albumes';
+import { obtenerAlbumes, fechaDelAlbum, eventoDelAlbum } from '../../lib/albumes';
 import { type Locale } from '../../lib/i18n';
 import { ruta } from '../../lib/planes';
 import { textosFotos } from '../../lib/textosFotos';
@@ -15,12 +15,6 @@ const i = textosFotos[locale];
 const albumes = (await obtenerAlbumes()).sort((a, b) =>
   (a.orden ?? Number.MAX_SAFE_INTEGER) - (b.orden ?? Number.MAX_SAFE_INTEGER)
 );
-const formatoFecha = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
-
-function fechaDe(fecha: string) {
-  const dia = new Date(`${fecha}T00:00:00Z`);
-  return Number.isNaN(dia.getTime()) ? '' : formatoFecha.format(dia);
-}
 ---
 <!doctype html>
 <html lang={locale}>
@@ -41,7 +35,7 @@ function fechaDe(fecha: string) {
                 <img src={ruta(album.portada)} alt="" loading="lazy" decoding="async">
                 <div>
                   <h2>{album.titulo}</h2>
-                  <p>{[album.nombreEvento, fechaDe(album.fecha), `${album.fotos.length} ${album.fotos.length === 1 ? i.una : i.varias}`].filter(Boolean).join(' · ')}</p>
+                  <p>{[eventoDelAlbum(album), fechaDelAlbum(album.fecha, locale), `${album.fotos.length} ${album.fotos.length === 1 ? i.una : i.varias}`].filter(Boolean).join(' · ')}</p>
                 </div>
               </a>
             </li>

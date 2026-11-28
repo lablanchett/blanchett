@@ -1,0 +1,42 @@
+---
+import { t, type Locale } from '../lib/i18n';
+import { textosFotos } from '../lib/textosFotos';
+import { ruta } from '../lib/planes';
+interface Props { src: string; nombre: string; locale: Locale; class?: string; lazy?: boolean; }
+const { src, nombre, locale, class: clase = 'cartel', lazy = false } = Astro.props;
+const alt = t(locale).cartelAlt(nombre);
+---
+<div class:list={['cartel-ampliable', clase]}>
+  <a href={ruta(src)} data-ampliar-cartel aria-label={alt}>
+    <img src={ruta(src)} alt={alt} loading={lazy ? 'lazy' : 'eager'} decoding="async">
+  </a>
+  <dialog aria-label={alt}>
+    <form method="dialog"><button autofocus>{textosFotos[locale].cerrar} ×</button></form>
+    <img src={ruta(src)} alt={alt} loading="lazy">
+  </dialog>
+</div>
+<script>
+  for (const cartel of document.querySelectorAll<HTMLElement>('.cartel-ampliable')) {
+    const enlace = cartel.querySelector<HTMLAnchorElement>('[data-ampliar-cartel]');
+    const dialog = cartel.querySelector('dialog');
+    enlace?.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !dialog) return;
+      event.preventDefault();
+      dialog.showModal();
+    });
+    dialog?.addEventListener('click', (event) => {
+      if (event.target !== dialog) return;
+      const rect = dialog.getBoundingClientRect();
+      if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+    });
+  }
+</script>
+<style>
+  .cartel-ampliable > a { display: block; cursor: zoom-in; }
+  .cartel-ampliable > a > img { width: 100%; height: auto; border-radius: 4px; }
+  dialog { margin: auto; width: min(94vw, 52rem); max-height: 94dvh; padding: .75rem; border: 1px solid var(--linea); background: var(--negro); color: var(--texto); }
+  dialog::backdrop { background: #000e; }
+  dialog form { display: flex; justify-content: flex-end; margin-bottom: .5rem; }
+  dialog button { min-height: 44px; padding: .5rem .75rem; border: 1px solid var(--linea); border-radius: 4px; background: var(--negro); color: var(--texto); font: inherit; cursor: pointer; }
+  dialog > img { width: 100%; height: auto; max-height: 80dvh; object-fit: contain; }
+</style>

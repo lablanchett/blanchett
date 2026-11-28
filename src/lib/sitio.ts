@@ -4,6 +4,12 @@ import datos from '../data/sitio.json';
 // src/data/sitio.json lo edita el equipo desde Pages CMS o a mano: validamos aquí
 // porque el CMS no protege ediciones directas al archivo.
 const esquema = z.object({
+  cifraTardeo: z.number().int().min(0).default(6),
+  cifraIntima: z.number().int().min(0).default(3),
+  cifraAsistentes: z.string().trim().default('+170'),
+  formularioArtistas: z.string().regex(/^https:\/\/tally\.so\/r\/[A-Za-z0-9]+\/?$/).default('https://tally.so/r/jeaVy1'),
+  formularioArtistas_ca: z.union([z.string().regex(/^https:\/\/tally\.so\/r\/[A-Za-z0-9]+\/?$/), z.literal('')]).default(''),
+  formularioArtistas_en: z.union([z.string().regex(/^https:\/\/tally\.so\/r\/[A-Za-z0-9]+\/?$/), z.literal('')]).default(''),
   quienesTitulo: z.string().trim().default(''),
   quienesTitulo_ca: z.string().trim().default(''),
   quienesTitulo_en: z.string().trim().default(''),
